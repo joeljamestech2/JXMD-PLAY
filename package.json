@@ -1,13 +1,17 @@
 {
-  "name": "music-platform",
+  "name": "jxm-play",
   "version": "1.0.0",
-  "description": "Music search and media platform scaffold for Vercel",
+  "description": "JXM PLAY - Music & Video Streamer and Downloader",
   "main": "index.js",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
-    "@distube/ytdl-core": "^4.11.5",
-    "express": "^4.21.2",
-    "megajs": "^1.3.9",
-    "youtube-yts": "^2.0.0"
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
   }
 }
