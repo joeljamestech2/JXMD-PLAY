@@ -8,7 +8,7 @@
   <!-- Primary SEO Meta Tags -->
   <title>JXM PLAY — Stream Audio, Watch Video & Download</title>
   <meta name="title" content="JXM PLAY — Stream Audio, Watch Video & Download" />
-  <meta name="description" content="JXM PLAY: Cool and friendly music & video player and downloader. Listen to MP3 audio, watch videos in-app, explore playlists & channels, and download MP3/MP4." />
+  <meta name="description" content="JXM PLAY: Cool and friendly music & video player and downloader. Listen to MP3 audio, watch videos in-app, play downloaded songs, and save MP3/MP4." />
   <meta name="keywords" content="JXM PLAY, Music Player, Video Player, MP3 Download, MP4 Download, Shorts Downloader, Playlist Player, Lord Joel" />
   <meta name="author" content="Lord Joel" />
   <meta name="robots" content="index, follow" />
@@ -30,7 +30,7 @@
   <meta property="og:site_name" content="JXM PLAY" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="JXM PLAY — Music & Video Hub" />
-  <meta property="og:description" content="Stream crisp audio, switch to in-app video anytime, read synced lyrics, and download MP3 or MP4 in high quality." />
+  <meta property="og:description" content="Stream crisp audio, switch to in-app video anytime, play downloaded songs, and save MP3 or MP4." />
   <meta property="og:image" content="https://i.ytimg.com/vi/60ItHLz5WEA/hqdefault.jpg" />
   <meta property="og:image:alt" content="JXM PLAY Music and Video Platform" />
 
@@ -39,7 +39,6 @@
   <meta name="twitter:title" content="JXM PLAY — Stream Audio, Watch Video & Download" />
   <meta name="twitter:description" content="Listen in audio mode, watch video in-app, or save MP3 & MP4 cleanly with JXM PLAY." />
   <meta name="twitter:image" content="https://i.ytimg.com/vi/60ItHLz5WEA/hqdefault.jpg" />
-  <meta name="twitter:creator" content="@joeljamestech" />
 
   <!-- App & Web Icons -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='50%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='128' fill='%230b1020'/%3E%3Ccircle cx='256' cy='256' r='172' fill='url(%23g)' opacity='0.18'/%3E%3Cpath d='M205 162c0-14 15-22 27-15l145 94c11 7 11 23 0 30l-145 94c-12 7-27-1-27-15V162z' fill='url(%23g)'/%3E%3C/svg%3E" />
@@ -53,7 +52,6 @@
   <style>
     :root {
       --bg: #080c16;
-      --bg-elevated: #0f1628;
       --glass: rgba(255, 255, 255, 0.045);
       --glass-hover: rgba(255, 255, 255, 0.085);
       --border: rgba(255, 255, 255, 0.09);
@@ -79,7 +77,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 135px;
+      padding-bottom: 130px;
       line-height: 1.5;
     }
 
@@ -91,34 +89,34 @@
       position: sticky;
       top: 0;
       z-index: 120;
-      background: rgba(8, 12, 22, 0.78);
+      background: rgba(8, 12, 22, 0.84);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       padding: 0.85rem 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.9rem;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
       cursor: pointer;
       user-select: none;
     }
 
     .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       background: var(--grad);
       display: grid;
       place-items: center;
       color: #06101a;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       box-shadow: 0 8px 24px rgba(34, 211, 238, 0.3);
       transition: transform 0.25s ease;
     }
@@ -127,7 +125,7 @@
 
     .brand-text {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       background: var(--grad);
@@ -139,7 +137,7 @@
       position: relative;
       flex: 1;
       max-width: 540px;
-      min-width: 240px;
+      min-width: 220px;
     }
 
     .search-box {
@@ -149,7 +147,7 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 0.32rem 0.35rem 0.32rem 1rem;
+      padding: 0.3rem 0.35rem 0.3rem 1rem;
       transition: all 0.25s ease;
     }
 
@@ -165,8 +163,9 @@
       border: none;
       color: #fff;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
+      min-width: 0;
     }
 
     .search-box input::placeholder { color: #64748b; }
@@ -176,17 +175,15 @@
       border: none;
       color: #05101a;
       font-weight: 700;
-      font-size: 0.84rem;
-      padding: 0.55rem 1.15rem;
+      font-size: 0.82rem;
+      padding: 0.5rem 1.05rem;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      transition: transform 0.2s;
+      flex-shrink: 0;
     }
-
-    .search-btn:hover { transform: scale(1.03); }
 
     .suggestions {
       position: absolute;
@@ -209,29 +206,28 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      transition: background 0.15s;
     }
 
     .suggestion-row:hover { background: rgba(34, 211, 238, 0.12); color: var(--accent-1); }
 
-    .nav-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .nav-group { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 
     .pill-btn {
       background: var(--glass);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 0.5rem 0.95rem;
+      padding: 0.48rem 0.9rem;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       transition: all 0.2s ease;
     }
 
@@ -247,7 +243,7 @@
     main {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 1.6rem 2rem;
+      padding: 1.5rem 2rem;
     }
 
     .welcome-row {
@@ -256,31 +252,27 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 1.3rem;
+      margin-bottom: 1.25rem;
     }
 
     .greeting h1 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .greeting p { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .greeting p { color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
 
-    .mood-chips {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    .mood-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
     .mood-chip {
       background: var(--glass);
       border: 1px solid var(--border);
       color: #cbd5e1;
-      padding: 0.42rem 0.9rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s;
@@ -294,13 +286,13 @@
       transform: translateY(-2px);
     }
 
-    /* Inline Now Playing Stage (Fixed Player Size) */
+    /* Inline Now Playing Stage */
     .stage-card {
       background: linear-gradient(145deg, rgba(16, 25, 48, 0.92), rgba(10, 15, 30, 0.96));
       border: 1px solid rgba(34, 211, 238, 0.25);
       border-radius: 24px;
-      padding: 1.35rem;
-      margin-bottom: 1.8rem;
+      padding: 1.25rem;
+      margin-bottom: 1.6rem;
       box-shadow: var(--shadow);
       display: none;
       animation: fadeUp 0.3s ease;
@@ -318,8 +310,8 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.8rem;
-      margin-bottom: 1rem;
+      gap: 0.7rem;
+      margin-bottom: 0.95rem;
     }
 
     .mode-switch {
@@ -335,10 +327,10 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 0.42rem 0.95rem;
+      padding: 0.4rem 0.9rem;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -347,19 +339,16 @@
       transition: 0.2s;
     }
 
-    .mode-btn.active {
-      background: var(--grad);
-      color: #06101a;
-    }
+    .mode-btn.active { background: var(--grad); color: #06101a; }
 
     .stage-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
-      gap: 1.3rem;
+      gap: 1.2rem;
       align-items: stretch;
     }
 
-    /* Locked Fixed-Size Player Box (does NOT resize with video aspect ratio) */
+    /* Fixed-size desktop frame */
     .media-stage-box {
       background: #04070e;
       border-radius: 18px;
@@ -402,21 +391,8 @@
       50% { transform: scale(1.035); }
     }
 
-    .eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 26px;
-    }
-
-    .eq-bar {
-      width: 5px;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--grad);
-      transition: height 0.2s;
-    }
-
+    .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 24px; }
+    .eq-bar { width: 5px; height: 6px; border-radius: 99px; background: var(--grad); transition: height 0.2s; }
     .eq-bars.animating .eq-bar { animation: bounceBar 0.8s ease-in-out infinite alternate; }
     .eq-bars.animating .eq-bar:nth-child(2) { animation-delay: 0.15s; }
     .eq-bars.animating .eq-bar:nth-child(3) { animation-delay: 0.3s; }
@@ -426,10 +402,9 @@
 
     @keyframes bounceBar {
       from { height: 6px; opacity: 0.6; }
-      to { height: 26px; opacity: 1; }
+      to { height: 24px; opacity: 1; }
     }
 
-    /* Video always fills the fixed player frame cleanly */
     #media-video {
       width: 100%;
       height: 100%;
@@ -439,27 +414,32 @@
       outline: none;
     }
 
-    #media-video.fill-mode {
-      object-fit: cover;
-    }
-
+    #media-video.fill-mode { object-fit: cover; }
     #media-video.active { display: block; }
+
+    /* Stage Quick Controls Bar (great for mobile touch!) */
+    .stage-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
 
     .stage-side {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 1rem;
+      padding: 0.95rem;
       display: flex;
       flex-direction: column;
       height: 360px;
     }
 
-    .side-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
+    .side-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
 
     .side-list {
       overflow-y: auto;
@@ -482,18 +462,8 @@
     }
 
     .queue-row:hover { background: rgba(255, 255, 255, 0.07); }
-    .queue-row.current {
-      background: var(--grad-soft);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-    }
-
-    .queue-row img {
-      width: 44px;
-      height: 32px;
-      border-radius: 6px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
+    .queue-row.current { background: var(--grad-soft); border: 1px solid rgba(34, 211, 238, 0.35); }
+    .queue-row img { width: 44px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
 
     .section-bar {
       display: flex;
@@ -501,7 +471,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.8rem;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.7rem;
     }
 
     .section-heading {
@@ -515,20 +485,15 @@
 
     .stats-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.9rem; }
 
-    .chips-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.3rem;
-    }
+    .chips-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
 
     .chip {
       background: var(--glass);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 0.4rem 0.95rem;
+      padding: 0.4rem 0.9rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       transition: 0.2s;
@@ -544,7 +509,7 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1.3rem;
+      gap: 1.25rem;
     }
 
     .card {
@@ -604,7 +569,6 @@
       display: grid;
       place-items: center;
       font-size: 1rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
     .badge-duration {
@@ -693,6 +657,59 @@
 
     .act-btn.fav.active { color: #fb7185; border-color: #fb7185; }
 
+    /* Downloads Bar & Cards */
+    .downloads-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .dl-item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+      transition: 0.2s;
+    }
+
+    .dl-item-card:hover { border-color: rgba(34, 211, 238, 0.35); background: var(--glass-hover); }
+
+    .dl-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .dl-item-left img {
+      width: 64px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .dl-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
     .skeleton-card {
       background: var(--glass);
       border: 1px solid var(--border);
@@ -712,6 +729,7 @@
       100% { background-position: -200% 0; }
     }
 
+    /* Floating Bottom Dock */
     .player-dock {
       position: fixed;
       bottom: 14px;
@@ -719,7 +737,7 @@
       right: 16px;
       max-width: 1280px;
       margin: 0 auto;
-      background: rgba(12, 18, 34, 0.9);
+      background: rgba(12, 18, 34, 0.92);
       backdrop-filter: blur(22px);
       border: 1px solid rgba(34, 211, 238, 0.28);
       border-radius: 22px;
@@ -742,52 +760,55 @@
       overflow: hidden;
     }
 
-    .seek-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--grad);
-      border-radius: 99px;
-    }
+    .seek-fill { height: 100%; width: 0%; background: var(--grad); border-radius: 99px; }
 
     .dock-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
+      gap: 0.9rem;
     }
 
     .dock-track {
       display: flex;
       align-items: center;
-      gap: 0.8rem;
-      min-width: 200px;
+      gap: 0.75rem;
+      min-width: 0;
       flex: 1;
       cursor: pointer;
     }
 
     .dock-track img {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
       object-fit: cover;
+      flex-shrink: 0;
     }
+
+    .dock-meta { min-width: 0; flex: 1; }
 
     .dock-title {
       font-size: 0.86rem;
       font-weight: 600;
-      max-width: 260px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .dock-sub { font-size: 0.75rem; color: var(--muted); }
+    .dock-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .dock-controls {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
+      flex-shrink: 0;
     }
 
     .icon-round {
@@ -801,29 +822,26 @@
       display: grid;
       place-items: center;
       transition: 0.2s;
+      flex-shrink: 0;
     }
 
-    .icon-round:hover, .icon-round.active {
-      border-color: var(--accent-1);
-      color: var(--accent-1);
-    }
+    .icon-round:hover, .icon-round.active { border-color: var(--accent-1); color: var(--accent-1); }
 
     .icon-round.play-big {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       background: var(--grad);
       border: none;
       color: #06101a;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .dock-extras {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      flex: 1;
+      gap: 0.6rem;
       justify-content: flex-end;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .vol-range { width: 75px; accent-color: var(--accent-1); cursor: pointer; }
@@ -838,6 +856,7 @@
       font-family: inherit;
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -943,18 +962,75 @@
 
     .toast.show { transform: translateX(0); }
 
-    @media (max-width: 900px) {
+    /* Tablet Breakpoint */
+    @media (max-width: 920px) {
       .stage-grid { grid-template-columns: 1fr; }
-      .stage-side { height: 260px; }
+      .stage-side { height: 240px; }
+      .vol-range, #dock-time { display: none; }
     }
 
+    /* Mobile Phone Optimization */
     @media (max-width: 720px) {
-      header { padding: 0.8rem 1rem; }
-      main { padding: 1.2rem 1rem; }
-      .media-stage-box { height: 230px; }
-      .stage-cover { width: 96px; height: 96px; }
-      .player-dock { left: 8px; right: 8px; bottom: 8px; padding: 0.65rem 0.85rem; }
-      .vol-range, .speed-sel, #dock-time { display: none; }
+      body { padding-bottom: 100px; }
+
+      header {
+        padding: 0.75rem 1rem;
+        gap: 0.7rem;
+      }
+
+      .brand-logo { width: 34px; height: 34px; font-size: 0.9rem; border-radius: 10px; }
+      .brand-text { font-size: 1.15rem; }
+
+      .nav-group { gap: 0.35rem; }
+      .pill-btn { padding: 0.4rem 0.7rem; font-size: 0.74rem; }
+
+      .search-wrap {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+
+      main { padding: 1rem; }
+
+      .greeting h1 { font-size: 1.28rem; }
+      .greeting p { font-size: 0.82rem; }
+
+      /* Clean Stage on Mobile: Fixed 16:9 Video Box, Adaptive Audio Box */
+      .stage-card {
+        padding: 0.85rem;
+        border-radius: 18px;
+        margin-bottom: 1.25rem;
+      }
+
+      .media-stage-box {
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+
+      .media-stage-box.audio-mode {
+        aspect-ratio: auto;
+        min-height: 215px;
+      }
+
+      .stage-cover { width: 92px; height: 92px; border-radius: 16px; }
+      .stage-side { height: 220px; padding: 0.75rem; }
+
+      /* Single-Row Sleek Mobile Mini-Player Dock */
+      .player-dock {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 18px 18px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 0.55rem 0.9rem 0.7rem;
+      }
+
+      .dock-row { gap: 0.6rem; }
+      .dock-track img { width: 42px; height: 42px; border-radius: 10px; }
+      .dock-prev-btn, .dock-loop-btn, .dock-dl-btn, .speed-sel { display: none; }
+      .dock-mode-label { display: none; }
     }
   </style>
 </head>
@@ -968,7 +1044,7 @@
     <div class="search-wrap">
       <div class="search-box">
         <i class="fas fa-magnifying-glass" style="color:#64748b; font-size:0.85rem;"></i>
-        <input id="search-input" type="text" placeholder="Search any song, video, @artist, or paste YouTube link..." autocomplete="off" />
+        <input id="search-input" type="text" placeholder="Search song, @artist, or YouTube URL..." autocomplete="off" />
         <button class="search-btn" onclick="handleSearchSubmit()">Go</button>
       </div>
       <div class="suggestions" id="suggestions-box"></div>
@@ -985,7 +1061,7 @@
     <div class="welcome-row">
       <div class="greeting">
         <h1 id="greeting-text">Welcome to JXM PLAY</h1>
-        <p>Listen in crisp audio, switch to in-app video anytime, or save MP3 & MP4.</p>
+        <p>Listen in crisp audio, switch to in-app video anytime, or play & save downloads.</p>
       </div>
       <div class="mood-chips">
         <button class="mood-chip" onclick="quickSearch('faded alan walker', 'video', 'All')">🎧 Alan Walker</button>
@@ -996,40 +1072,61 @@
       </div>
     </div>
 
-    <!-- Inline Audio / Video Player Stage (Fixed Size) -->
+    <!-- Inline Audio / Video Player Stage -->
     <section class="stage-card" id="stage-card">
       <div class="stage-top">
         <div class="mode-switch">
           <button class="mode-btn active" id="mode-audio-btn" onclick="setPlaybackMode('audio')">
-            <i class="fas fa-headphones"></i> Audio Mode
+            <i class="fas fa-headphones"></i> Audio
           </button>
           <button class="mode-btn" id="mode-video-btn" onclick="setPlaybackMode('video')">
-            <i class="fas fa-film"></i> Video Mode
+            <i class="fas fa-film"></i> Video
           </button>
         </div>
-        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button class="act-btn" id="fit-fill-btn" style="display:none;" onclick="toggleVideoFit()" title="Fit or Fill fixed frame">
+        <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+          <button class="act-btn" id="fit-fill-btn" style="display:none;" onclick="toggleVideoFit()" title="Fit or Fill frame">
             <i class="fas fa-expand"></i> Fit
           </button>
-          <button class="act-btn" onclick="openDownloadModal(currentTrack)"><i class="fas fa-download"></i> Save MP3 / MP4</button>
-          <button class="act-btn" onclick="closeStage()"><i class="fas fa-chevron-up"></i> Minimize</button>
+          <button class="act-btn" onclick="openDownloadModal(currentTrack)"><i class="fas fa-download"></i> Save</button>
+          <button class="act-btn" onclick="closeStage()"><i class="fas fa-chevron-up"></i> Hide</button>
         </div>
       </div>
 
       <div class="stage-grid">
-        <div class="media-stage-box">
-          <div class="audio-visual-stage" id="audio-stage-view">
-            <img id="stage-cover" class="stage-cover" src="" alt="cover" />
-            <div class="eq-bars" id="eq-bars">
-              <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-              <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        <div>
+          <div class="media-stage-box audio-mode" id="media-stage-box">
+            <div class="audio-visual-stage" id="audio-stage-view">
+              <img id="stage-cover" class="stage-cover" src="" alt="cover" />
+              <div class="eq-bars" id="eq-bars">
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+              </div>
+              <div>
+                <div id="stage-title" style="font-weight:700; font-size:0.98rem;">Track Title</div>
+                <div id="stage-artist" style="color:var(--muted); font-size:0.8rem; margin-top:0.15rem;">Artist</div>
+              </div>
             </div>
-            <div>
-              <div id="stage-title" style="font-weight:700; font-size:1rem;">Track Title</div>
-              <div id="stage-artist" style="color:var(--muted); font-size:0.82rem; margin-top:0.15rem;">Artist</div>
+            <video id="media-video" controls playsinline></video>
+          </div>
+
+          <!-- Touch-friendly stage control bar (always reachable on phones) -->
+          <div class="stage-controls-bar">
+            <div style="display:flex; gap:0.45rem; align-items:center;">
+              <button class="icon-round" onclick="playPrev()" title="Previous"><i class="fas fa-backward-step"></i></button>
+              <button class="icon-round play-big" id="stage-play-btn" onclick="togglePlayPause()"><i class="fas fa-play"></i></button>
+              <button class="icon-round" onclick="playNext()" title="Next"><i class="fas fa-forward-step"></i></button>
+              <button class="icon-round" id="stage-loop-btn" onclick="toggleLoop()" title="Repeat"><i class="fas fa-repeat"></i></button>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span id="stage-time" style="font-size:0.76rem; color:var(--muted);">0:00 / 0:00</span>
+              <select class="speed-sel" style="display:inline-block;" id="stage-speed-sel" onchange="setSpeed(this.value)">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
             </div>
           </div>
-          <video id="media-video" controls playsinline></video>
         </div>
 
         <div class="stage-side">
@@ -1059,24 +1156,25 @@
     <div id="content-area"></div>
   </main>
 
+  <!-- Floating Mini-Player Dock -->
   <div class="player-dock" id="player-dock">
     <div class="seek-bar" id="dock-progress">
       <div class="seek-fill" id="dock-progress-fill"></div>
     </div>
     <div class="dock-row">
-      <div class="dock-track" onclick="openStage()" title="Open Now Playing Stage">
+      <div class="dock-track" onclick="openStage()" title="Open Player Stage">
         <img id="np-thumb" src="" alt="cover" />
-        <div>
+        <div class="dock-meta">
           <div class="dock-title" id="np-title">Select a song</div>
           <div class="dock-sub" id="np-channel">JXM PLAY</div>
         </div>
       </div>
 
       <div class="dock-controls">
-        <button class="icon-round" onclick="playPrev()" title="Previous"><i class="fas fa-backward-step"></i></button>
+        <button class="icon-round dock-prev-btn" onclick="playPrev()" title="Previous"><i class="fas fa-backward-step"></i></button>
         <button class="icon-round play-big" id="dock-play-btn" onclick="togglePlayPause()"><i class="fas fa-play"></i></button>
         <button class="icon-round" onclick="playNext()" title="Next"><i class="fas fa-forward-step"></i></button>
-        <button class="icon-round" id="loop-btn" onclick="toggleLoop()" title="Repeat"><i class="fas fa-repeat"></i></button>
+        <button class="icon-round dock-loop-btn" id="loop-btn" onclick="toggleLoop()" title="Repeat"><i class="fas fa-repeat"></i></button>
       </div>
 
       <div class="dock-extras">
@@ -1089,15 +1187,19 @@
         </select>
         <input class="vol-range" id="vol-range" type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" title="Volume" />
         <button class="act-btn" id="dock-mode-btn" onclick="toggleQuickMode()" title="Switch Audio/Video">
-          <i class="fas fa-film"></i> Video
+          <i class="fas fa-film"></i> <span class="dock-mode-label">Video</span>
         </button>
-        <button class="act-btn" onclick="openDownloadModal(currentTrack)"><i class="fas fa-download"></i></button>
+        <button class="act-btn dock-dl-btn" onclick="openDownloadModal(currentTrack)"><i class="fas fa-download"></i></button>
       </div>
     </div>
   </div>
 
   <audio id="media-audio" preload="metadata"></audio>
 
+  <!-- Hidden Local File Input for playing downloaded files on user's device -->
+  <input type="file" id="local-file-input" accept="audio/*,video/*" style="display:none;" onchange="handleLocalFile(this)" />
+
+  <!-- Download Studio Modal -->
   <div class="modal-backdrop" id="download-modal" onclick="closeBackdrop(event, 'download-modal')">
     <div class="modal">
       <div class="modal-head">
@@ -1152,6 +1254,7 @@
     </div>
   </div>
 
+  <!-- Channel Modal -->
   <div class="modal-backdrop" id="channel-modal" onclick="closeBackdrop(event, 'channel-modal')">
     <div class="modal">
       <div class="modal-head">
@@ -1178,12 +1281,12 @@
     let isFillMode = false;
     let currentSideTab = 'queue';
     let directVideoStreamUrl = null;
+    let localBlobUrl = null;
     window._renderedItems = [];
 
     const audioEl = document.getElementById('media-audio');
     const videoEl = document.getElementById('media-video');
 
-    // Register dynamic PWA manifest for installable web app icon
     const registerManifest = () => {
       const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='128' fill='%230b1020'/%3E%3Cpath d='M205 162c0-14 15-22 27-15l145 94c11 7 11 23 0 30l-145 94c-12 7-27-1-27-15V162z' fill='url(%23g)'/%3E%3C/svg%3E";
       const manifest = {
@@ -1207,10 +1310,13 @@
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    const getThumb = (item) =>
-      item?.thumbnail && item.thumbnail.trim()
-        ? item.thumbnail
-        : `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+    const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%230f1628'/%3E%3Ccircle cx='160' cy='90' r='42' fill='%2322d3ee' opacity='0.2'/%3E%3Cpath d='M148 68l36 22-36 22z' fill='%2322d3ee'/%3E%3C/svg%3E";
+
+    const getThumb = (item) => {
+      if (item?.thumbnail && item.thumbnail.trim()) return item.thumbnail;
+      if (item?.id && !String(item.id).startsWith('local-')) return `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+      return DEFAULT_COVER;
+    };
 
     const showToast = (msg) => {
       const t = document.getElementById('toast');
@@ -1531,6 +1637,16 @@
       videoEl.pause();
       directVideoStreamUrl = null;
 
+      if (track.isLocal && track.localUrl) {
+        audioEl.src = track.localUrl;
+        videoEl.src = track.localUrl;
+        applyMediaSettings();
+        syncModeUI();
+        try { await activeMedia().play(); } catch { updatePlayIcons(false); }
+        renderSideList();
+        return;
+      }
+
       try {
         const res = await fetch(`/api/player?videoId=${encodeURIComponent(track.id)}`);
         const data = await res.json();
@@ -1610,11 +1726,12 @@
       document.getElementById('mode-audio-btn').classList.toggle('active', !isVideoMode);
       document.getElementById('mode-video-btn').classList.toggle('active', isVideoMode);
       document.getElementById('audio-stage-view').style.display = isVideoMode ? 'none' : 'flex';
+      document.getElementById('media-stage-box').classList.toggle('audio-mode', !isVideoMode);
       document.getElementById('fit-fill-btn').style.display = isVideoMode ? 'inline-flex' : 'none';
       videoEl.classList.toggle('active', isVideoMode);
       document.getElementById('dock-mode-btn').innerHTML = isVideoMode
-        ? '<i class="fas fa-headphones"></i> Audio'
-        : '<i class="fas fa-film"></i> Video';
+        ? '<i class="fas fa-headphones"></i> <span class="dock-mode-label">Audio</span>'
+        : '<i class="fas fa-film"></i> <span class="dock-mode-label">Video</span>';
     }
 
     function openStage() {
@@ -1648,6 +1765,7 @@
       audioEl.loop = !audioEl.loop;
       videoEl.loop = audioEl.loop;
       document.getElementById('loop-btn').classList.toggle('active', audioEl.loop);
+      document.getElementById('stage-loop-btn').classList.toggle('active', audioEl.loop);
       showToast(audioEl.loop ? 'Repeat ON' : 'Repeat OFF');
     }
 
@@ -1659,6 +1777,8 @@
     function setSpeed(rate) {
       audioEl.playbackRate = Number(rate);
       videoEl.playbackRate = Number(rate);
+      document.getElementById('speed-sel').value = rate;
+      document.getElementById('stage-speed-sel').value = rate;
     }
 
     function applyMediaSettings() {
@@ -1667,7 +1787,9 @@
     }
 
     function updatePlayIcons(playing) {
-      document.getElementById('dock-play-btn').innerHTML = playing ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+      const icon = playing ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+      document.getElementById('dock-play-btn').innerHTML = icon;
+      document.getElementById('stage-play-btn').innerHTML = icon;
       document.getElementById('eq-bars').classList.toggle('animating', playing);
       document.getElementById('stage-cover').classList.toggle('playing', playing);
     }
@@ -1683,8 +1805,10 @@
       media.addEventListener('timeupdate', () => {
         if (media !== activeMedia()) return;
         const pct = media.duration ? (media.currentTime / media.duration) * 100 : 0;
+        const tLabel = `${fmtTime(media.currentTime)} / ${fmtTime(media.duration)}`;
         document.getElementById('dock-progress-fill').style.width = `${pct}%`;
-        document.getElementById('dock-time').textContent = `${fmtTime(media.currentTime)} / ${fmtTime(media.duration)}`;
+        document.getElementById('dock-time').textContent = tLabel;
+        document.getElementById('stage-time').textContent = tLabel;
       });
       media.addEventListener('ended', () => {
         if (media === activeMedia() && !media.loop) playNext();
@@ -1719,6 +1843,10 @@
           </div>
         `).join('');
       } else if (currentTrack) {
+        if (currentTrack.isLocal) {
+          box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Lyrics are unavailable for local device files.</div>';
+          return;
+        }
         box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Loading lyrics / transcript...</div>';
         fetch(`/api/transcript?videoId=${encodeURIComponent(currentTrack.id)}`)
           .then(r => r.json())
@@ -1744,7 +1872,7 @@
 
     let dlTarget = null;
     function openDownloadModal(track) {
-      if (!track) return;
+      if (!track || track.isLocal) return showToast('Select an online song to download');
       dlTarget = track;
       document.getElementById('dl-track-info').textContent = `${track.title} — ${track.channel || ''}`;
       document.getElementById('dl-info-meta').textContent = '';
@@ -1805,8 +1933,14 @@
       const url = `/api/download/${encodeURIComponent(track.id)}?${params.toString()}`;
       const list = JSON.parse(localStorage.getItem('jxm_downloads') || '[]');
       localStorage.setItem('jxm_downloads', JSON.stringify([{
-        id: track.id, title: track.title, channel: track.channel,
-        format: formatLabel, spec: specLabel, query: params.toString(),
+        id: track.id,
+        title: track.title,
+        channel: track.channel || '',
+        thumbnail: getThumb(track),
+        duration: track.duration || '',
+        format: formatLabel,
+        spec: specLabel,
+        query: params.toString(),
         date: new Date().toLocaleTimeString()
       }, ...list].slice(0, 40)));
 
@@ -1852,27 +1986,98 @@
       renderCards(favs, 'video');
     }
 
+    // Playable Downloads Tab + Local Device File Player
     function showDownloads() {
       setActiveNav('nav-history');
       document.getElementById('type-switcher').style.display = 'none';
       document.getElementById('chips-row').innerHTML = '';
-      document.getElementById('search-stats').textContent = '';
-      document.getElementById('section-title').innerHTML = `<i class="fas fa-arrow-down" style="color:var(--accent-1)"></i> <span>Recent Downloads</span>`;
+      document.getElementById('search-stats').textContent = 'Play your downloaded songs directly in audio or video, or open a file from your device.';
+      document.getElementById('section-title').innerHTML = `<i class="fas fa-arrow-down" style="color:var(--accent-1)"></i> <span>Downloads & Local Player</span>`;
+
       const list = JSON.parse(localStorage.getItem('jxm_downloads') || '[]');
+      window._downloadedList = list;
       const area = document.getElementById('content-area');
+
+      const toolbarHtml = `
+        <div class="downloads-toolbar">
+          <div style="font-size:0.84rem; color:var(--muted);">
+            <i class="fas fa-mobile-screen" style="color:var(--accent-1); margin-right:6px;"></i>
+            Have an MP3 or MP4 saved on your device?
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="act-btn primary" onclick="document.getElementById('local-file-input').click()">
+              <i class="fas fa-folder-open"></i> Play File from Device
+            </button>
+            ${list.length ? `<button class="act-btn" onclick="clearDownloads()"><i class="fas fa-trash"></i> Clear</button>` : ''}
+          </div>
+        </div>
+      `;
+
       if (!list.length) {
-        area.innerHTML = '<div style="padding:3rem; text-align:center; color:var(--muted);">No downloads yet — pick any song or video to download!</div>';
+        area.innerHTML = toolbarHtml + '<div style="padding:2.5rem; text-align:center; color:var(--muted);">No downloaded songs in history yet — download any track or tap <strong>Play File from Device</strong> above!</div>';
         return;
       }
-      area.innerHTML = list.map(d => `
-        <div class="queue-row" style="padding:0.85rem 1rem; border:1px solid var(--border); margin-bottom:0.5rem;" onclick="window.open('/api/download/${encodeURIComponent(d.id)}?${d.query}', '_blank')">
-          <div style="flex:1;">
-            <div style="font-weight:600;">${escapeHtml(d.title)}</div>
-            <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(d.channel || '')} • ${escapeHtml(d.date)}</div>
+
+      area.innerHTML = toolbarHtml + list.map((d, idx) => `
+        <div class="dl-item-card">
+          <div class="dl-item-left" onclick="playDownloadedItem(${idx}, '${d.format === 'MP4' ? 'video' : 'audio'}')" style="cursor:pointer;">
+            <img src="${escapeHtml(getThumb(d))}" alt="" />
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
+                ${escapeHtml(d.title)}
+              </div>
+              <div style="font-size:0.75rem; color:var(--muted);">
+                ${escapeHtml(d.channel || 'Downloaded')} • ${escapeHtml(d.format)} ${escapeHtml(d.spec)} • ${escapeHtml(d.date)}
+              </div>
+            </div>
           </div>
-          <span class="chip active">${escapeHtml(d.format)} ${escapeHtml(d.spec)}</span>
+          <div class="dl-item-actions">
+            <button class="act-btn primary" onclick="playDownloadedItem(${idx}, 'audio')">
+              <i class="fas fa-headphones"></i> Audio
+            </button>
+            <button class="act-btn" onclick="playDownloadedItem(${idx}, 'video')">
+              <i class="fas fa-film"></i> Video
+            </button>
+            <button class="act-btn" onclick="window.open('/api/download/${encodeURIComponent(d.id)}?${d.query}', '_blank')" title="Download Again">
+              <i class="fas fa-download"></i>
+            </button>
+          </div>
         </div>
       `).join('');
+    }
+
+    function playDownloadedItem(idx, mode = 'audio') {
+      const list = window._downloadedList || [];
+      if (!list.length) return;
+      queue = list;
+      playTrack(idx, mode);
+    }
+
+    function clearDownloads() {
+      localStorage.removeItem('jxm_downloads');
+      showDownloads();
+      showToast('Download history cleared');
+    }
+
+    function handleLocalFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (localBlobUrl) URL.revokeObjectURL(localBlobUrl);
+      localBlobUrl = URL.createObjectURL(file);
+
+      const isVid = file.type.startsWith('video/') || /\.(mp4|webm|mkv|mov)$/i.test(file.name);
+      const localTrack = {
+        id: 'local-' + Date.now(),
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        channel: 'Local Device File',
+        thumbnail: DEFAULT_COVER,
+        isLocal: true,
+        localUrl: localBlobUrl
+      };
+
+      queue = [localTrack];
+      playTrack(0, isVid ? 'video' : 'audio');
+      input.value = '';
     }
 
     let sugTimer;
@@ -1933,4 +2138,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
