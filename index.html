@@ -359,6 +359,10 @@
       align-items: stretch;
     }
 
+    .stage-grid > * {
+      min-width: 0;
+    }
+
     /* Locked Fixed-Size Player Box (does NOT resize with video aspect ratio) */
     .media-stage-box {
       background: #04070e;
@@ -453,6 +457,8 @@
       display: flex;
       flex-direction: column;
       height: 360px;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .side-tabs {
@@ -463,6 +469,7 @@
 
     .side-list {
       overflow-y: auto;
+      overflow-x: hidden;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -479,6 +486,7 @@
       cursor: pointer;
       transition: 0.15s;
       font-size: 0.82rem;
+      min-width: 0;
     }
 
     .queue-row:hover { background: rgba(255, 255, 255, 0.07); }
@@ -1207,6 +1215,14 @@
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
+    // Show three words followed by ...... for clean Up Next UI
+    const formatUpNextTitle = (str = '') => {
+      const words = String(str).trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return '';
+      if (words.length <= 3) return `${words.join(' ')}......`;
+      return `${words.slice(0, 3).join(' ')}......`;
+    };
+
     const getThumb = (item) =>
       item?.thumbnail && item.thumbnail.trim()
         ? item.thumbnail
@@ -1709,13 +1725,13 @@
       const box = document.getElementById('side-list');
       if (currentSideTab === 'queue') {
         box.innerHTML = queue.slice(0, 30).map((item, i) => `
-          <div class="queue-row ${i === currentIndex ? 'current' : ''}" onclick="playTrack(${i})">
+          <div class="queue-row ${i === currentIndex ? 'current' : ''}" onclick="playTrack(${i})" title="${escapeHtml(item.title)}">
             <img src="${escapeHtml(getThumb(item))}" alt="" />
-            <div style="overflow:hidden; flex:1;">
-              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">${escapeHtml(item.title)}</div>
-              <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(item.channel || '')}</div>
+            <div style="overflow:hidden; flex:1; min-width:0;">
+              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">${escapeHtml(formatUpNextTitle(item.title))}</div>
+              <div style="font-size:0.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.channel || '')}</div>
             </div>
-            <span style="font-size:0.72rem; color:var(--muted);">${escapeHtml(item.duration || '')}</span>
+            <span style="font-size:0.72rem; color:var(--muted); flex-shrink:0;">${escapeHtml(item.duration || '')}</span>
           </div>
         `).join('');
       } else if (currentTrack) {
@@ -1933,4 +1949,4 @@
     });
   </script>
 </body>
-    </html>
+</html>
