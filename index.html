@@ -536,6 +536,62 @@
       100% { transform: translateX(-50%); }
     }
 
+    /* Lyrics Panel Styling */
+    .lyrics-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 0.2rem 0.15rem;
+    }
+
+    .lyrics-search-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .lyrics-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 9px;
+      padding: 0.38rem 0.6rem;
+      font-size: 0.76rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .lyrics-input:focus { border-color: var(--accent-1); }
+
+    .lyrics-header {
+      background: var(--grad-soft);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.78rem;
+    }
+
+    .lyrics-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.83rem;
+      line-height: 1.68;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+
+    .lyrics-footer {
+      font-size: 0.75rem;
+      color: var(--accent-2);
+      text-align: center;
+      padding-bottom: 0.3rem;
+    }
+
     .section-bar {
       display: flex;
       justify-content: space-between;
@@ -955,17 +1011,6 @@
       margin-top: 0.65rem;
     }
 
-    .transcript-item {
-      display: flex;
-      gap: 0.7rem;
-      padding: 0.45rem 0.6rem;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .transcript-item:hover { background: rgba(34, 211, 238, 0.12); }
-
     .toast {
       position: fixed;
       top: 84px;
@@ -1225,6 +1270,7 @@
     let directVideoStreamUrl = null;
     let isRestoring = false;
     let lastTimeSavedAt = 0;
+    const lyricsCache = {};
     window._renderedItems = [];
 
     const audioEl = document.getElementById('media-audio');
@@ -1864,6 +1910,129 @@
       });
     }
 
+    // Parse clean artist & song title from YouTube track metadata
+    function parseArtistAndTitle(track) {
+      const rawTitle = (track?.title || '').trim();
+      const rawChannel = (track?.channel || '')
+        .replace(/\s*-\s*Topic$/i, '')
+        .replace(/VEVO$/i, '')
+        .replace(/\s*Official$/i, '')
+        .trim();
+
+      let cleaned = rawTitle
+        .replace(/[\(\[]\s*(official\s*(music\s*)?(video|audio|lyric\s*video|visualizer)|lyrics?|hd|4k|hq|live|remastered|explicit|audio)[^\)\]]*[\)\]]/gi, '')
+        .replace(/\s*\|\s*.*$/, '')
+        .replace(/\s+(feat\.|ft\.|featuring)\s+.*$/i, '')
+        .trim();
+
+      const dashMatch = cleaned.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+      if (dashMatch) {
+        return {
+          artist: dashMatch[1].trim(),
+          title: dashMatch[2].trim()
+        };
+      }
+      return {
+        artist: rawChannel,
+        title: cleaned || rawTitle
+      };
+    }
+
+    // Fetch lyrics using https://api.lyrics.ovh/v1/
+    async function fetchLyricsFromOvh(artist, title) {
+      const queryOvh = async (a, t) => {
+        const apiUrl = a
+          ? `https://api.lyrics.ovh/v1/${encodeURIComponent(a)}/${encodeURIComponent(t)}`
+          : `https://api.lyrics.ovh/v1//${encodeURIComponent(t)}`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) return null;
+        const result = await response.json();
+        return result && result.lyrics ? { artist: a, title: t, lyrics: result.lyrics } : null;
+      };
+
+      let found = await queryOvh(artist, title);
+      if (found) return found;
+
+      // Try Deezer-backed suggest endpoint on lyrics.ovh if YouTube metadata wasn't an exact match
+      try {
+        const sugTerm = `${artist ? artist + ' ' : ''}${title}`.trim();
+        const sugRes = await fetch(`https://api.lyrics.ovh/suggest/${encodeURIComponent(sugTerm)}`);
+        if (sugRes.ok) {
+          const sugData = await sugRes.json();
+          const first = sugData?.data?.[0];
+          if (first?.artist?.name && first?.title) {
+            found = await queryOvh(first.artist.name, first.title);
+            if (found) return found;
+          }
+        }
+      } catch {}
+
+      throw new Error('Lyrics not found.');
+    }
+
+    function renderLyricsView(box, track, customArtist = null, customTitle = null) {
+      const parsed = parseArtistAndTitle(track);
+      const artist = customArtist !== null ? customArtist : parsed.artist;
+      const title = customTitle !== null ? customTitle : parsed.title;
+      const cacheKey = `${track.id}::${artist}::${title}`;
+      const targetTrackId = track.id;
+
+      const renderMarkup = (contentHtml) => {
+        if (!currentTrack || currentTrack.id !== targetTrackId || currentSideTab !== 'lyrics') return;
+        box.innerHTML = `
+          <div class="lyrics-shell">
+            <div class="lyrics-search-row">
+              <input class="lyrics-input" id="lyr-artist-in" type="text" value="${escapeHtml(artist)}" placeholder="Artist" />
+              <input class="lyrics-input" id="lyr-title-in" type="text" value="${escapeHtml(title)}" placeholder="Song title" />
+              <button class="act-btn" onclick="retryLyricsSearch()" title="Search lyrics.ovh"><i class="fas fa-search"></i></button>
+            </div>
+            ${contentHtml}
+          </div>
+        `;
+      };
+
+      if (lyricsCache[cacheKey]) {
+        const cached = lyricsCache[cacheKey];
+        renderMarkup(buildLyricsBodyHtml(cached.artist, cached.title, cached.lyrics));
+        return;
+      }
+
+      renderMarkup('<div style="padding:1.5rem; text-align:center; color:var(--muted);">✨ Summoning lyrics from lyrics.ovh...</div>');
+
+      fetchLyricsFromOvh(artist, title)
+        .then(result => {
+          lyricsCache[cacheKey] = result;
+          renderMarkup(buildLyricsBodyHtml(result.artist, result.title, result.lyrics));
+        })
+        .catch(() => {
+          renderMarkup('<div style="padding:1.5rem; text-align:center; color:var(--muted);">Lyrics not found on lyrics.ovh — try editing the Artist / Title above and tap 🔍.</div>');
+        });
+    }
+
+    function buildLyricsBodyHtml(artist, title, rawLyrics) {
+      const lyrics = rawLyrics.length > 4000
+        ? rawLyrics.slice(0, 4000) + '\n\n(｡•́︿•̀｡) It was suuuper long so I trimmed it a lil~'
+        : rawLyrics;
+
+      return `
+        <div class="lyrics-header">
+          <div style="color:var(--accent-1); font-weight:700; margin-bottom:0.2rem;">*･ﾟ✧*:･ﾟ✧ Here’s your song, starshine ~ 💖</div>
+          <div><b>🎶 Title:</b> <i>${escapeHtml(title)}</i></div>
+          <div><b>🎤 Artist:</b> <i>${escapeHtml(artist || '???')}</i></div>
+        </div>
+        <div class="lyrics-body">${escapeHtml(lyrics.trim())}</div>
+        <div class="lyrics-footer">— 🧚‍♀️ With love from your tiny lyrics fairy ~</div>
+      `;
+    }
+
+    function retryLyricsSearch() {
+      if (!currentTrack) return;
+      const a = document.getElementById('lyr-artist-in')?.value.trim() || '';
+      const t = document.getElementById('lyr-title-in')?.value.trim() || '';
+      if (!t) return showToast('Enter a song title');
+      renderLyricsView(document.getElementById('side-list'), currentTrack, a, t);
+    }
+
     function renderSideList() {
       const box = document.getElementById('side-list');
       if (currentSideTab === 'queue') {
@@ -1883,26 +2052,9 @@
         `).join('');
         requestAnimationFrame(applyUpNextMarquee);
       } else if (currentTrack) {
-        box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Loading lyrics / transcript...</div>';
-        fetch(`/api/transcript?videoId=${encodeURIComponent(currentTrack.id)}`)
-          .then(r => r.json())
-          .then(data => {
-            const lines = data.transcript || data.segments || data.lines || [];
-            if (!lines.length) {
-              box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">No lyrics or captions found for this track.</div>';
-              return;
-            }
-            box.innerHTML = lines.map(l => {
-              const sec = Math.floor((l.startMs || l.start || 0) / (l.startMs ? 1000 : 1));
-              return `<div class="transcript-item" onclick="activeMedia().currentTime=${sec}">
-                <span style="color:var(--accent-1); min-width:44px; font-weight:600;">${fmtTime(sec)}</span>
-                <span>${escapeHtml(l.text || '')}</span>
-              </div>`;
-            }).join('');
-          })
-          .catch(() => {
-            box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Lyrics unavailable.</div>';
-          });
+        renderLyricsView(box, currentTrack);
+      } else {
+        box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Play a song to view its lyrics.</div>';
       }
     }
 
@@ -2057,7 +2209,6 @@
 
       isRestoring = true;
 
-      // Restore player settings
       if (saved.volume !== undefined) document.getElementById('vol-range').value = saved.volume;
       if (saved.speed !== undefined) document.getElementById('speed-sel').value = saved.speed;
       audioEl.loop = !!saved.loop;
@@ -2068,7 +2219,6 @@
       document.getElementById('side-queue-btn').classList.toggle('active', currentSideTab === 'queue');
       document.getElementById('side-lyrics-btn').classList.toggle('active', currentSideTab === 'lyrics');
 
-      // Restore queue & track
       if (Array.isArray(saved.queue)) queue = saved.queue;
       currentIndex = typeof saved.currentIndex === 'number' ? saved.currentIndex : -1;
       currentTrack = saved.currentTrack || null;
@@ -2076,7 +2226,6 @@
 
       const hasSavedQueue = queue.length > 0 && currentTrack;
 
-      // Restore active view
       if (saved.view === 'search' && saved.query) {
         currentQuery = saved.query;
         currentType = saved.type || 'video';
@@ -2096,7 +2245,6 @@
         await loadTopHits({ preserveQueue: hasSavedQueue });
       }
 
-      // Restore player UI & media position
       if (currentTrack) {
         applyTrackUI(currentTrack);
         syncModeUI();
@@ -2225,4 +2373,4 @@
     });
   </script>
 </body>
-    </html>
+  </html>
