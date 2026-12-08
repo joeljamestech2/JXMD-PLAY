@@ -503,6 +503,39 @@
       flex-shrink: 0;
     }
 
+    /* Moving Media Name Marquee in Up Next */
+    .upnext-title-marquee {
+      overflow: hidden;
+      white-space: nowrap;
+      width: 100%;
+      position: relative;
+    }
+
+    .upnext-title-marquee.is-scrolling {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+
+    .upnext-title-track {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      will-change: transform;
+    }
+
+    .upnext-title-marquee.is-scrolling .upnext-title-track {
+      animation: upnextMarquee var(--marquee-duration, 10s) linear infinite;
+    }
+
+    .queue-row:hover .upnext-title-marquee.is-scrolling .upnext-title-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes upnextMarquee {
+      0%, 12% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
     .section-bar {
       display: flex;
       justify-content: space-between;
@@ -1175,7 +1208,11 @@
   <script>
     const UPSTREAM_HOST = 'https://ytv.xspace-tech.eu.cc';
     const DEFAULT_PLAYLIST = 'PLDIoUOhQQPlWc-Kd6TCjTRIl0Z6fSQV0X';
+    const STATE_KEY = 'jxm_play_state_v1';
 
+    let currentView = 'discover';
+    let currentPlaylistId = DEFAULT_PLAYLIST;
+    let currentPlaylistTitle = 'Top 100 Songs 2026';
     let currentQuery = '';
     let currentType = 'video';
     let currentTab = '';
@@ -1186,10 +1223,50 @@
     let isFillMode = false;
     let currentSideTab = 'queue';
     let directVideoStreamUrl = null;
+    let isRestoring = false;
+    let lastTimeSavedAt = 0;
     window._renderedItems = [];
 
     const audioEl = document.getElementById('media-audio');
     const videoEl = document.getElementById('media-video');
+
+    // Persist full player & UI state across browser refresh
+    function saveAppState(forceTime = false) {
+      if (isRestoring) return;
+      try {
+        const media = activeMedia();
+        const prev = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+        const currentTime = (media && media.src && isFinite(media.currentTime))
+          ? media.currentTime
+          : (prev.currentTime || 0);
+        const duration = (media && media.src && isFinite(media.duration))
+          ? media.duration
+          : (prev.duration || 0);
+
+        const state = {
+          view: currentView,
+          playlistId: currentPlaylistId,
+          playlistTitle: currentPlaylistTitle,
+          query: currentQuery,
+          type: currentType,
+          tab: currentTab,
+          queue: queue.slice(0, 50),
+          currentIndex,
+          currentTrack,
+          isVideoMode,
+          isFillMode,
+          stageOpen: document.getElementById('stage-card').classList.contains('open'),
+          currentSideTab,
+          loop: audioEl.loop,
+          volume: document.getElementById('vol-range').value,
+          speed: document.getElementById('speed-sel').value,
+          currentTime: forceTime || media?.src ? currentTime : (prev.currentTime || 0),
+          duration,
+          wasPlaying: media?.src ? !media.paused : false
+        };
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch {}
+    }
 
     // Register dynamic PWA manifest for installable web app icon
     const registerManifest = () => {
@@ -1214,14 +1291,6 @@
 
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    // Show three words followed by ...... for clean Up Next UI
-    const formatUpNextTitle = (str = '') => {
-      const words = String(str).trim().split(/\s+/).filter(Boolean);
-      if (!words.length) return '';
-      if (words.length <= 3) return `${words.join(' ')}......`;
-      return `${words.slice(0, 3).join(' ')}......`;
-    };
 
     const getThumb = (item) =>
       item?.thumbnail && item.thumbnail.trim()
@@ -1271,25 +1340,33 @@
       return null;
     }
 
-    async function loadTopHits() {
+    async function loadTopHits(opts = {}) {
+      currentView = 'discover';
       setActiveNav('nav-discover');
       document.getElementById('type-switcher').style.display = 'none';
       document.getElementById('chips-row').innerHTML = '';
       document.getElementById('search-stats').textContent = '';
-      await loadPlaylist(DEFAULT_PLAYLIST, 'Top 100 Songs 2026');
+      await loadPlaylist(DEFAULT_PLAYLIST, 'Top 100 Songs 2026', { ...opts, viewName: 'discover' });
     }
 
-    async function loadPlaylist(playlistId, fallbackTitle = 'Playlist') {
+    async function loadPlaylist(playlistId, fallbackTitle = 'Playlist', opts = {}) {
+      const { preserveQueue = false, viewName = 'playlist' } = opts;
+      currentView = viewName;
+      currentPlaylistId = playlistId;
+      currentPlaylistTitle = fallbackTitle;
+      if (viewName === 'playlist') setActiveNav(null);
       showSkeletons();
       try {
         const res = await fetch(`/api/playlist/${encodeURIComponent(playlistId)}`);
         const data = await res.json();
         if (!data.success || !data.videos) throw new Error('Playlist unavailable');
+        currentPlaylistTitle = data.title || fallbackTitle;
         document.getElementById('section-title').innerHTML =
-          `<i class="fas fa-compact-disc" style="color:var(--accent-1)"></i> <span>${escapeHtml(data.title || fallbackTitle)}</span>`;
+          `<i class="fas fa-compact-disc" style="color:var(--accent-1)"></i> <span>${escapeHtml(currentPlaylistTitle)}</span>`;
         document.getElementById('search-stats').textContent = `${data.count || data.videos.length} tracks ready to play`;
-        queue = data.videos;
+        if (!preserveQueue) queue = data.videos;
         renderCards(data.videos, 'video');
+        saveAppState();
       } catch (err) {
         document.getElementById('content-area').innerHTML = `<div style="padding:2rem; text-align:center; color:var(--muted);">Couldn't load playlist: ${escapeHtml(err.message)}</div>`;
       }
@@ -1300,6 +1377,7 @@
       currentQuery = q;
       currentType = type;
       currentTab = tab;
+      currentView = 'search';
       setActiveNav(null);
       document.getElementById('type-switcher').style.display = 'flex';
       document.querySelectorAll('#type-switcher .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
@@ -1332,6 +1410,7 @@
 
       currentQuery = q;
       currentTab = '';
+      currentView = 'search';
       setActiveNav(null);
       document.getElementById('type-switcher').style.display = 'flex';
       await performSearch();
@@ -1344,7 +1423,9 @@
       performSearch();
     }
 
-    async function performSearch() {
+    async function performSearch(opts = {}) {
+      const { preserveQueue = false } = opts;
+      currentView = 'search';
       showSkeletons();
       try {
         const params = new URLSearchParams({ q: currentQuery, type: currentType });
@@ -1361,8 +1442,9 @@
 
         renderChips(data.chips || []);
         const results = data.results || [];
-        if (currentType === 'video') queue = results;
+        if (currentType === 'video' && !preserveQueue) queue = results;
         renderCards(results, currentType);
+        saveAppState();
       } catch (err) {
         document.getElementById('content-area').innerHTML = `<div style="padding:2rem; text-align:center;">Search failed: ${escapeHtml(err.message)}</div>`;
       }
@@ -1522,15 +1604,8 @@
       playTrack(0, mode);
     }
 
-    async function playTrack(idx, requestedMode = null) {
-      if (idx < 0 || idx >= queue.length) return;
-      currentIndex = idx;
-      const track = queue[idx];
-      currentTrack = track;
+    function applyTrackUI(track) {
       const thumb = getThumb(track);
-
-      if (requestedMode) isVideoMode = (requestedMode === 'video');
-
       document.getElementById('player-dock').classList.add('visible');
       document.getElementById('np-thumb').src = thumb;
       document.getElementById('np-title').textContent = track.title;
@@ -1538,7 +1613,17 @@
       document.getElementById('stage-cover').src = thumb;
       document.getElementById('stage-title').textContent = track.title;
       document.getElementById('stage-artist').textContent = track.channel || 'JXM PLAY';
+    }
 
+    async function playTrack(idx, requestedMode = null) {
+      if (idx < 0 || idx >= queue.length) return;
+      currentIndex = idx;
+      const track = queue[idx];
+      currentTrack = track;
+
+      if (requestedMode) isVideoMode = (requestedMode === 'video');
+
+      applyTrackUI(track);
       if (isVideoMode) openStage();
 
       showToast(`${isVideoMode ? '🎬 Playing Video' : '🎧 Playing Audio'}: ${track.title}`);
@@ -1562,6 +1647,7 @@
       videoEl.src = videoSrc;
       applyMediaSettings();
       syncModeUI();
+      saveAppState(true);
 
       try {
         await activeMedia().play();
@@ -1578,6 +1664,7 @@
               queue = [track, ...nextItems];
               currentIndex = 0;
               renderSideList();
+              saveAppState();
             }
           }).catch(() => {});
       } else {
@@ -1597,6 +1684,7 @@
       isVideoMode = targetVideo;
       syncModeUI();
       if (isVideoMode) openStage();
+      saveAppState(true);
 
       const nextMedia = activeMedia();
       const applySeekAndPlay = () => {
@@ -1620,6 +1708,7 @@
       document.getElementById('fit-fill-btn').innerHTML = isFillMode
         ? '<i class="fas fa-compress"></i> Fill'
         : '<i class="fas fa-expand"></i> Fit';
+      saveAppState();
     }
 
     function syncModeUI() {
@@ -1628,6 +1717,10 @@
       document.getElementById('audio-stage-view').style.display = isVideoMode ? 'none' : 'flex';
       document.getElementById('fit-fill-btn').style.display = isVideoMode ? 'inline-flex' : 'none';
       videoEl.classList.toggle('active', isVideoMode);
+      videoEl.classList.toggle('fill-mode', isFillMode);
+      document.getElementById('fit-fill-btn').innerHTML = isFillMode
+        ? '<i class="fas fa-compress"></i> Fill'
+        : '<i class="fas fa-expand"></i> Fit';
       document.getElementById('dock-mode-btn').innerHTML = isVideoMode
         ? '<i class="fas fa-headphones"></i> Audio'
         : '<i class="fas fa-film"></i> Video';
@@ -1636,11 +1729,14 @@
     function openStage() {
       document.getElementById('stage-card').classList.add('open');
       renderSideList();
+      requestAnimationFrame(applyUpNextMarquee);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      saveAppState();
     }
 
     function closeStage() {
       document.getElementById('stage-card').classList.remove('open');
+      saveAppState();
     }
 
     const activeMedia = () => (isVideoMode ? videoEl : audioEl);
@@ -1665,16 +1761,19 @@
       videoEl.loop = audioEl.loop;
       document.getElementById('loop-btn').classList.toggle('active', audioEl.loop);
       showToast(audioEl.loop ? 'Repeat ON' : 'Repeat OFF');
+      saveAppState();
     }
 
     function setVolume(val) {
       audioEl.volume = val;
       videoEl.volume = val;
+      saveAppState();
     }
 
     function setSpeed(rate) {
       audioEl.playbackRate = Number(rate);
       videoEl.playbackRate = Number(rate);
+      saveAppState();
     }
 
     function applyMediaSettings() {
@@ -1694,13 +1793,29 @@
     };
 
     [audioEl, videoEl].forEach(media => {
-      media.addEventListener('play', () => { if (media === activeMedia()) updatePlayIcons(true); });
-      media.addEventListener('pause', () => { if (media === activeMedia()) updatePlayIcons(false); });
+      media.addEventListener('play', () => {
+        if (media === activeMedia()) {
+          updatePlayIcons(true);
+          saveAppState(true);
+        }
+      });
+      media.addEventListener('pause', () => {
+        if (media === activeMedia()) {
+          updatePlayIcons(false);
+          saveAppState(true);
+        }
+      });
       media.addEventListener('timeupdate', () => {
         if (media !== activeMedia()) return;
         const pct = media.duration ? (media.currentTime / media.duration) * 100 : 0;
         document.getElementById('dock-progress-fill').style.width = `${pct}%`;
         document.getElementById('dock-time').textContent = `${fmtTime(media.currentTime)} / ${fmtTime(media.duration)}`;
+
+        const now = Date.now();
+        if (now - lastTimeSavedAt > 1000) {
+          lastTimeSavedAt = now;
+          saveAppState(true);
+        }
       });
       media.addEventListener('ended', () => {
         if (media === activeMedia() && !media.loop) playNext();
@@ -1712,6 +1827,7 @@
       if (!m.duration) return;
       const rect = e.currentTarget.getBoundingClientRect();
       m.currentTime = ((e.clientX - rect.left) / rect.width) * m.duration;
+      saveAppState(true);
     });
 
     function switchSideTab(tab) {
@@ -1719,6 +1835,33 @@
       document.getElementById('side-queue-btn').classList.toggle('active', tab === 'queue');
       document.getElementById('side-lyrics-btn').classList.toggle('active', tab === 'lyrics');
       renderSideList();
+      saveAppState();
+    }
+
+    // Activate smooth scrolling marquee on Up Next media names that exceed the column width
+    function applyUpNextMarquee() {
+      const marquees = document.querySelectorAll('#side-list .upnext-title-marquee');
+      marquees.forEach(wrap => {
+        const track = wrap.querySelector('.upnext-title-track');
+        const firstSpan = track?.querySelector('.upnext-title-copy');
+        if (!track || !firstSpan) return;
+
+        const rawTitle = wrap.dataset.title || firstSpan.textContent;
+        wrap.classList.remove('is-scrolling');
+        track.querySelectorAll('.upnext-title-dup').forEach(el => el.remove());
+        firstSpan.textContent = rawTitle;
+
+        if (wrap.clientWidth > 0 && firstSpan.scrollWidth > wrap.clientWidth + 2) {
+          firstSpan.textContent = `${rawTitle}\u00A0\u00A0\u2022\u00A0\u00A0`;
+          const dup = firstSpan.cloneNode(true);
+          dup.className = 'upnext-title-dup';
+          track.appendChild(dup);
+
+          const durationSec = Math.max(7, Math.round(firstSpan.scrollWidth / 28));
+          wrap.style.setProperty('--marquee-duration', `${durationSec}s`);
+          wrap.classList.add('is-scrolling');
+        }
+      });
     }
 
     function renderSideList() {
@@ -1728,12 +1871,17 @@
           <div class="queue-row ${i === currentIndex ? 'current' : ''}" onclick="playTrack(${i})" title="${escapeHtml(item.title)}">
             <img src="${escapeHtml(getThumb(item))}" alt="" />
             <div style="overflow:hidden; flex:1; min-width:0;">
-              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">${escapeHtml(formatUpNextTitle(item.title))}</div>
+              <div class="upnext-title-marquee" data-title="${escapeHtml(item.title)}">
+                <div class="upnext-title-track">
+                  <span class="upnext-title-copy">${escapeHtml(item.title)}</span>
+                </div>
+              </div>
               <div style="font-size:0.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.channel || '')}</div>
             </div>
             <span style="font-size:0.72rem; color:var(--muted); flex-shrink:0;">${escapeHtml(item.duration || '')}</span>
           </div>
         `).join('');
+        requestAnimationFrame(applyUpNextMarquee);
       } else if (currentTrack) {
         box.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Loading lyrics / transcript...</div>';
         fetch(`/api/transcript?videoId=${encodeURIComponent(currentTrack.id)}`)
@@ -1857,18 +2005,22 @@
       showToast(exists ? 'Removed from Favorites' : 'Saved to Favorites ❤️');
     }
 
-    function showFavorites() {
+    function showFavorites(opts = {}) {
+      const { preserveQueue = false } = opts;
+      currentView = 'favorites';
       setActiveNav('nav-favs');
       document.getElementById('type-switcher').style.display = 'none';
       document.getElementById('chips-row').innerHTML = '';
       document.getElementById('search-stats').textContent = '';
       document.getElementById('section-title').innerHTML = `<i class="fas fa-heart" style="color:#fb7185"></i> <span>Your Favorites</span>`;
       const favs = getFavs();
-      queue = favs;
+      if (!preserveQueue) queue = favs;
       renderCards(favs, 'video');
+      saveAppState();
     }
 
     function showDownloads() {
+      currentView = 'downloads';
       setActiveNav('nav-history');
       document.getElementById('type-switcher').style.display = 'none';
       document.getElementById('chips-row').innerHTML = '';
@@ -1878,17 +2030,137 @@
       const area = document.getElementById('content-area');
       if (!list.length) {
         area.innerHTML = '<div style="padding:3rem; text-align:center; color:var(--muted);">No downloads yet — pick any song or video to download!</div>';
+      } else {
+        area.innerHTML = list.map(d => `
+          <div class="queue-row" style="padding:0.85rem 1rem; border:1px solid var(--border); margin-bottom:0.5rem;" onclick="window.open('/api/download/${encodeURIComponent(d.id)}?${d.query}', '_blank')">
+            <div style="flex:1;">
+              <div style="font-weight:600;">${escapeHtml(d.title)}</div>
+              <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(d.channel || '')} • ${escapeHtml(d.date)}</div>
+            </div>
+            <span class="chip active">${escapeHtml(d.format)} ${escapeHtml(d.spec)}</span>
+          </div>
+        `).join('');
+      }
+      saveAppState();
+    }
+
+    async function restoreAppState() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      } catch {}
+
+      if (!saved) {
+        await loadTopHits();
         return;
       }
-      area.innerHTML = list.map(d => `
-        <div class="queue-row" style="padding:0.85rem 1rem; border:1px solid var(--border); margin-bottom:0.5rem;" onclick="window.open('/api/download/${encodeURIComponent(d.id)}?${d.query}', '_blank')">
-          <div style="flex:1;">
-            <div style="font-weight:600;">${escapeHtml(d.title)}</div>
-            <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(d.channel || '')} • ${escapeHtml(d.date)}</div>
-          </div>
-          <span class="chip active">${escapeHtml(d.format)} ${escapeHtml(d.spec)}</span>
-        </div>
-      `).join('');
+
+      isRestoring = true;
+
+      // Restore player settings
+      if (saved.volume !== undefined) document.getElementById('vol-range').value = saved.volume;
+      if (saved.speed !== undefined) document.getElementById('speed-sel').value = saved.speed;
+      audioEl.loop = !!saved.loop;
+      videoEl.loop = !!saved.loop;
+      document.getElementById('loop-btn').classList.toggle('active', !!saved.loop);
+      isFillMode = !!saved.isFillMode;
+      currentSideTab = saved.currentSideTab || 'queue';
+      document.getElementById('side-queue-btn').classList.toggle('active', currentSideTab === 'queue');
+      document.getElementById('side-lyrics-btn').classList.toggle('active', currentSideTab === 'lyrics');
+
+      // Restore queue & track
+      if (Array.isArray(saved.queue)) queue = saved.queue;
+      currentIndex = typeof saved.currentIndex === 'number' ? saved.currentIndex : -1;
+      currentTrack = saved.currentTrack || null;
+      isVideoMode = !!saved.isVideoMode;
+
+      const hasSavedQueue = queue.length > 0 && currentTrack;
+
+      // Restore active view
+      if (saved.view === 'search' && saved.query) {
+        currentQuery = saved.query;
+        currentType = saved.type || 'video';
+        currentTab = saved.tab || '';
+        document.getElementById('search-input').value = currentQuery;
+        setActiveNav(null);
+        document.getElementById('type-switcher').style.display = 'flex';
+        document.querySelectorAll('#type-switcher .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentType));
+        await performSearch({ preserveQueue: hasSavedQueue });
+      } else if (saved.view === 'playlist' && saved.playlistId) {
+        await loadPlaylist(saved.playlistId, saved.playlistTitle || 'Playlist', { preserveQueue: hasSavedQueue, viewName: 'playlist' });
+      } else if (saved.view === 'favorites') {
+        showFavorites({ preserveQueue: hasSavedQueue });
+      } else if (saved.view === 'downloads') {
+        showDownloads();
+      } else {
+        await loadTopHits({ preserveQueue: hasSavedQueue });
+      }
+
+      // Restore player UI & media position
+      if (currentTrack) {
+        applyTrackUI(currentTrack);
+        syncModeUI();
+        applyMediaSettings();
+
+        if (saved.duration) {
+          const pct = saved.currentTime ? (saved.currentTime / saved.duration) * 100 : 0;
+          document.getElementById('dock-progress-fill').style.width = `${pct}%`;
+          document.getElementById('dock-time').textContent = `${fmtTime(saved.currentTime || 0)} / ${fmtTime(saved.duration)}`;
+        }
+
+        if (saved.stageOpen) {
+          document.getElementById('stage-card').classList.add('open');
+        }
+        renderSideList();
+        requestAnimationFrame(applyUpNextMarquee);
+
+        const audioSrc = `${UPSTREAM_HOST}/api/download/${encodeURIComponent(currentTrack.id)}?format=mp3&bitrate=128`;
+        const fallbackVideoSrc = `${UPSTREAM_HOST}/api/download/${encodeURIComponent(currentTrack.id)}?format=mp4&quality=360`;
+        const resumePos = Number(saved.currentTime || 0);
+
+        const attachSeekAndResume = (mediaEl) => {
+          const onReady = () => {
+            if (resumePos > 0 && isFinite(mediaEl.duration)) {
+              mediaEl.currentTime = Math.min(resumePos, mediaEl.duration);
+            }
+            if (saved.wasPlaying && mediaEl === activeMedia()) {
+              mediaEl.play().catch(() => updatePlayIcons(false));
+            }
+          };
+          if (mediaEl.readyState >= 1) onReady();
+          else mediaEl.addEventListener('loadedmetadata', onReady, { once: true });
+        };
+
+        if (isVideoMode) {
+          audioEl.src = audioSrc;
+          try {
+            const res = await fetch(`/api/player?videoId=${encodeURIComponent(currentTrack.id)}`);
+            const data = await res.json();
+            directVideoStreamUrl =
+              data.url || data.streamUrl || data.directUrl ||
+              data.formats?.[0]?.url || data.streamingData?.formats?.[0]?.url || null;
+          } catch {}
+          videoEl.src = directVideoStreamUrl || fallbackVideoSrc;
+          attachSeekAndResume(videoEl);
+        } else {
+          audioEl.src = audioSrc;
+          attachSeekAndResume(audioEl);
+          fetch(`/api/player?videoId=${encodeURIComponent(currentTrack.id)}`)
+            .then(r => r.json())
+            .then(data => {
+              directVideoStreamUrl =
+                data.url || data.streamUrl || data.directUrl ||
+                data.formats?.[0]?.url || data.streamingData?.formats?.[0]?.url || null;
+              videoEl.src = directVideoStreamUrl || fallbackVideoSrc;
+            })
+            .catch(() => {
+              videoEl.src = fallbackVideoSrc;
+            });
+        }
+      }
+
+      isRestoring = false;
+      saveAppState();
     }
 
     let sugTimer;
@@ -1939,14 +2211,18 @@
       if (e.code === 'ArrowLeft') activeMedia().currentTime = Math.max(0, activeMedia().currentTime - 5);
     });
 
+    window.addEventListener('resize', applyUpNextMarquee);
+    window.addEventListener('beforeunload', () => saveAppState(true));
+    window.addEventListener('pagehide', () => saveAppState(true));
+
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
     window.addEventListener('load', () => {
       registerManifest();
       setGreeting();
-      loadTopHits();
+      restoreAppState();
     });
   </script>
 </body>
-</html>
+    </html>
